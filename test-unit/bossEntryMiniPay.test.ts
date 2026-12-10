@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-// recordMatch is signed by the player and priced in native CELO. A MiniPay
-// wallet holds stablecoins, and MiniPay does not whitelist the call, so it can
-// only fail there. The gate lives in bossEntryWillCharge, which every VS House
-// and boss call site consults — this asserts it actually reads the flag, which
-// it did not for the fortnight the call was live.
+// Until MiniPay whitelists MatchRegistry the wallet refuses recordMatch, so with
+// NEXT_PUBLIC_MINIPAY_MATCH_RECORD unset a MiniPay player is never asked. The
+// gate lives in bossEntryWillCharge, which every VS House and boss call site
+// consults. The flag-on behaviour is in bossEntryMiniPayEnabled.test.ts.
 process.env.NEXT_PUBLIC_BOSS_ONCHAIN_ENTRY = "true";
+delete process.env.NEXT_PUBLIC_MINIPAY_MATCH_RECORD;
 process.env.NEXT_PUBLIC_MATCH_REGISTRY = "0xe9d61b9a0cbb6ef53af1ad63a9e16ca33869f44d";
 
 const { bossEntryWillCharge } = await import("../app/lib/bossEntry");
