@@ -3,19 +3,32 @@
 import { playerFetch } from "../lib/playerFetch";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useAccount } from "wagmi";
 import { useGameStore } from "../lib/gameStore";
 import { DESIGN_W, DESIGN_H } from "../lib/designConstants";
 import { isMiniPay } from "../lib/minipayRuntime";
 
+// Screens where a first match is being set up or played. The name prompt waits
+// until the player is back outside them.
+const MATCH_FLOW_PATHS = ["/create", "/select-character", "/loadout", "/ready", "/gameplay", "/game-action", "/join", "/tournament"];
+
 export function UsernameModal() {
   const { address } = useAccount();
+  const pathname = usePathname() ?? "/";
+  // A new player plays first and is asked for a name after their first match.
+  // Asking up front was the first screen every new MiniPay player saw, and
+  // most of them left there. Matches never needed a name.
+  const finishedFirstMatch = useGameStore((s) => s.onboardingProgress.finish_match);
+  const inMatchFlow = MATCH_FLOW_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
   const playerName = useGameStore((s) => s.playerName);
   const setPlayerName = useGameStore((s) => s.setPlayerName);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [isMobileModal, setIsMobileModal] = useState(false);
 
+  // `show` = this wallet has no name yet (and the player hasn't skipped).
   const [show, setShow] = useState(false);
+  const visible = show && finishedFirstMatch && !inMatchFlow;
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -65,7 +78,7 @@ export function UsernameModal() {
       viewport?.removeEventListener("resize", scale);
       viewport?.removeEventListener("scroll", scale);
     };
-  }, [isMobileModal, show]);
+  }, [isMobileModal, visible]);
 
   // When a wallet connects, check if they already have a username
   useEffect(() => {
@@ -121,7 +134,7 @@ export function UsernameModal() {
     }
   };
 
-  if (!show) return null;
+  if (!visible) return null;
 
   const ACCENT = "#56a4cb";
 

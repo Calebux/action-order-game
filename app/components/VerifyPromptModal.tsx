@@ -24,8 +24,9 @@ const QUIET_PATHS = ["/gameplay", "/game-action", "/ready", "/join", "/create", 
 const lagosDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
 
 /**
- * First steps after sign-in on web: verify with GoodDollar → claim free G$ →
- * collect the ₦100 welcome airtime, then the (locked) Action Order vote.
+ * First steps on web, after the player's first match: verify with GoodDollar →
+ * claim free G$ → collect the ₦100 welcome airtime, then the (locked) Action
+ * Order vote.
  *
  * Deliberately NOT locked, unlike the vote. Verification is a face scan on a
  * third-party site that some players cannot complete, and claiming needs a
@@ -40,13 +41,26 @@ export function VerifyPromptModal() {
   const { address, isConnected } = useAccount();
   const pathname = usePathname() ?? "/";
   const playerName = useGameStore((s) => s.playerName);
-  if (isMiniPay() || !isConnected || !address || !playerName) return null;
+  // No name required: the name prompt now also waits for the first match and
+  // can be skipped, and the greeting copes without one.
+  if (isMiniPay() || !isConnected || !address) return null;
   if (QUIET_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))) return null;
-  return <FirstStepsPrompt address={address} playerName={playerName} />;
+  return <FirstStepsPrompt address={address} playerName={playerName ?? ""} />;
 }
 
-/** The pop-up itself; the caller decides where it may appear. Shared with the portrait UI. */
-export function FirstStepsPrompt({ address, playerName }: { address: `0x${string}`; playerName: string }) {
+/**
+ * The pop-up itself; the caller decides where it may appear. Shared with the
+ * portrait UI. Waits until the player has finished a first match: a new player
+ * plays before being sent off to a face scan on another site (web and portrait
+ * both mark finish_match on the shared store).
+ */
+export function FirstStepsPrompt(props: { address: `0x${string}`; playerName: string }) {
+  const finishedFirstMatch = useGameStore((s) => s.onboardingProgress.finish_match);
+  if (!finishedFirstMatch) return null;
+  return <FirstStepsPromptBody {...props} />;
+}
+
+function FirstStepsPromptBody({ address, playerName }: { address: `0x${string}`; playerName: string }) {
   const markOnboardingStep = useGameStore((s) => s.markOnboardingStep);
   const status = useGoodDollarStatus();
   const verified = status?.status === "verified";

@@ -23,12 +23,6 @@ export const ONBOARDING_STEPS: Array<{
   body: string;
 }> = [
   {
-    id: "verify_claim",
-    label: "Verify & Claim G$",
-    title: "Verify identity, claim daily G$",
-    body: "On your Profile, complete GoodDollar face verification and claim your daily G$. The claim also tops up CELO so your wallet can sign matches on-chain.",
-  },
-  {
     id: "create_match",
     label: "Create Match",
     title: "Start with one match mode",
@@ -57,6 +51,14 @@ export const ONBOARDING_STEPS: Array<{
     label: "Finish Match",
     title: "Review the result",
     body: "Finish one full match so the win/loss, payout state, and replay loop make sense end to end.",
+  },
+  // Last on purpose: a new player plays first. Verification is a face scan on
+  // another site, and asking for it before the first match lost most players.
+  {
+    id: "verify_claim",
+    label: "Verify & Claim G$",
+    title: "Verify identity, claim daily G$",
+    body: "Liked your first match? On your Profile, complete GoodDollar face verification and claim your free daily G$. The claim also tops up CELO so your wallet can record matches on-chain.",
   },
 ];
 
